@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Flame, Clock, ChefHat, ArrowLeft, Heart, CheckCircle2 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { RecipeStepGame } from "@/components/recipe-step-game"
+import { RecipeRatings } from "@/components/recipe-ratings"
 
 export default function RecipeDetailPage() {
   const params = useParams()
@@ -240,6 +241,8 @@ export default function RecipeDetailPage() {
           </div>
         </div>
       </div>
+
+      <RecipeRatings recipeId={recipe.id} />
     </div>
   )
 }

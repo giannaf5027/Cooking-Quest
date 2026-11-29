@@ -53,3 +53,17 @@ model Recipe {
   steps         Json // [{ title, description, gameType, timer }]
   createdAt     DateTime @default(now())
 }
+
+// a person's rating of a recipe on a few 1-5 attributes. one row per user per recipe
+model RecipeRating {
+  id         String   @id @default(cuid())
+  recipeId   String
+  userId     String
+  taste      Int
+  difficulty Int
+  makeAgain  Int
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  @@unique([recipeId, userId])
+}

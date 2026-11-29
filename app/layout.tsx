@@ -7,7 +7,7 @@ import ClientLayout from "./ClientLayout";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CookMama - Cook, Play, Learn",
+  title: "Cooking Quest - Cook, Play, Learn",
   description: "Learn to cook through fun gameplay and unlock real recipes!",
   generator: "v0.dev",
 };
