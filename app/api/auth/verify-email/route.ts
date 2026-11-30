@@ -29,15 +29,23 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Invalid or expired token" }, { status: 400 })
         }
 
-        // mark the email verified and clear the token
-        await prisma.user.update({
-            where: { id: user.id },
+        // same rule as password reset, the token is only claimed once
+        const result = await prisma.user.updateMany({
+            where: {
+                id: user.id,
+                verificationToken: token,
+                verificationTokenExpiry: { gt: new Date() },
+            },
             data: {
                 emailVerified: true,
                 verificationToken: null,
                 verificationTokenExpiry: null,
             },
         })
+
+        if (result.count === 0) {
+            return NextResponse.json({ error: "Invalid or expired token" }, { status: 400 })
+        }
 
         return NextResponse.json({ message: "Email verified" })
     }

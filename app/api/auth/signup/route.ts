@@ -3,7 +3,7 @@
 //
 
 import { NextResponse } from "next/server"
-import { PrismaClient } from "@prisma/client"
+import { PrismaClient, Prisma } from "@prisma/client"
 import bcrypt from "bcryptjs"
 import crypto from "crypto"
 import { makeCard } from "@/lib/session"
@@ -18,6 +18,10 @@ export async function POST(req: Request) {
         // check fields
         if (!name || !email || !password) {
             return NextResponse.json({ error: "Missing fields" }, { status: 400 })
+        }
+        // longer passwords get cut at 72 bytes
+        if (typeof password !== "string" || Buffer.byteLength(password, "utf8") > 72) {
+            return NextResponse.json({ error: "Password must be a string of 72 bytes or less" }, { status: 400 })
         }
 
         // makes sure the email isnt in use already
@@ -48,20 +52,26 @@ export async function POST(req: Request) {
         // haven't set up email yet so the link just gets logged, adding email within the next few days
         console.log(`Verify link: /verify-email?token=${token}`)
 
-        // new accounts get logged in right away so they need a card too
+        // once email is wired this should only happen after verification, the login shouldn't accept unverified emails
         await makeCard(user.id)
 
-        return NextResponse.json({
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            xp: user.xp,
-            level: user.level,
-            isAdmin: user.isAdmin,
-            mascot: user.mascot,
-        })
+        return NextResponse.json(
+            {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                xp: user.xp,
+                level: user.level,
+                isAdmin: user.isAdmin,
+                mascot: user.mascot,
+            },
+            { status: 201 },
+        )
     }
     catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            return NextResponse.json({ error: "Email already in use" }, { status: 409 })
+        }
         console.error("Signup failed:", error)
         return NextResponse.json({ error: "Signup failed" }, { status: 500 })
     }
