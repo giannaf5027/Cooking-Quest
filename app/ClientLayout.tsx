@@ -29,7 +29,7 @@ export default function ClientLayout({
           <footer className="py-6 border-t">
             <div className="container flex flex-col md:flex-row items-center justify-between gap-4">
               <p className="text-sm text-muted-foreground">
-                © {new Date().getFullYear()} CookMama. All rights reserved.
+                © {new Date().getFullYear()} Cooking Quest. All rights reserved.
               </p>
               <div className="flex items-center gap-4">
 

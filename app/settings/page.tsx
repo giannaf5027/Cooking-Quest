@@ -112,7 +112,7 @@ export default function SettingsPage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-muted-foreground">Customize your CookMama experience</p>
+          <p className="text-muted-foreground">Customize your Cooking Quest experience</p>
         </div>
         <Button
           onClick={saveSettings}
@@ -316,7 +316,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Profile Mascot</CardTitle>
-              <CardDescription>Choose your CookMama mascot that appears on your profile</CardDescription>
+              <CardDescription>Choose your Cooking Quest mascot that appears on your profile</CardDescription>
             </CardHeader>
             <CardContent>
               <RadioGroup value={mascot} onValueChange={setMascot} className="grid grid-cols-2 md:grid-cols-4 gap-4">

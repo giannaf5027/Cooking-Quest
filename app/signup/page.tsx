@@ -39,7 +39,7 @@ export default function SignupPage() {
       await signUp(name, email, password)
       toast({
         title: "Account created!",
-        description: "Welcome to CookMama! Your cooking adventure begins now.",
+        description: "Welcome to Cooking Quest! Your cooking adventure begins now.",
       })
     } catch (error) {
       toast({
@@ -59,7 +59,7 @@ export default function SignupPage() {
           <div className="flex justify-center mb-4">
             <ChefHat className="h-12 w-12 text-rose-500" />
           </div>
-          <CardTitle className="text-2xl font-bold text-center">Create your CookMama account</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">Create your Cooking Quest account</CardTitle>
           <CardDescription className="text-center">Start your cooking adventure today</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>

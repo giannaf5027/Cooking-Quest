@@ -12,7 +12,7 @@ export default function Home() {
           <div className="flex flex-col items-center space-y-4 text-center">
             <div className="space-y-2">
               <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
-                Cook, Play, Learn with <span className="text-rose-500">CookMama</span>
+                Cook, Play, Learn with <span className="text-rose-500">Cooking Quest</span>
               </h1>
               <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
                 Master real recipes by playing fun cooking games. Level up your profile and unlock new dishes to cook in
@@ -128,7 +128,7 @@ export default function Home() {
                 Ready to Start Your Cooking Adventure?
               </h2>
               <p className="mx-auto max-w-[700px] text-muted-foreground">
-                Join CookMama today and start earning badges, unlocking recipes, and connecting with other food
+                Join Cooking Quest today and start earning badges, unlocking recipes, and connecting with other food
                 enthusiasts.
               </p>
             </div>

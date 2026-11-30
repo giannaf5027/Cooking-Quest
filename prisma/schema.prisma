@@ -36,3 +36,35 @@ model RecipeRequest {
   status      String   @default("open") // open | planned | added | declined
   createdAt   DateTime @default(now())
 }
+
+// recipes people can cook. steps is just a json list so we dont need a second table for it
+model Recipe {
+  id            String   @id
+  title         String
+  description   String
+  image         String?
+  difficulty    String   @default("Easy") // Easy | Medium | Hard
+  cookTime      String   @default("30 min")
+  servings      Int      @default(2)
+  spiceLevel    Int      @default(1)
+  tags          String[]
+  requiredLevel Int      @default(1) // you need this level to cook it
+  xpReward      Int      @default(20)
+  ingredients   String[]
+  steps         Json // [{ title, description, gameType, timer }]
+  createdAt     DateTime @default(now())
+}
+
+// a person's rating of a recipe on a few 1-5 attributes. one row per user per recipe
+model RecipeRating {
+  id         String   @id @default(cuid())
+  recipeId   String
+  userId     String
+  taste      Int
+  difficulty Int
+  makeAgain  Int
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  @@unique([recipeId, userId])
+}

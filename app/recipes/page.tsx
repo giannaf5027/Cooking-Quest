@@ -2,7 +2,8 @@
 
 const PH = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f3f4f6'/%3E%3Ccircle cx='50' cy='42' r='22' fill='%23d1d5db'/%3E%3Cpath d='M22 88c0-16 12-28 28-28s28 12 28 28' fill='%23d1d5db'/%3E%3C/svg%3E"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -12,9 +13,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { useAuth } from "@/hooks/use-auth"
-
-// Mock recipe data
-const MOCK_RECIPES: any[] = [] // recipes arrive with the next push (recipe data not in yet)
 
 // Filter categories
 const FILTER_CATEGORIES = [
@@ -95,6 +93,19 @@ export default function RecipesPage() {
 
   const { user } = useAuth()
 
+  const [recipes, setRecipes] = useState<any[]>([])
+
+  // grab all the recipes from the api
+  useEffect(() => {
+    const load = async () => {
+      const res = await fetch("/api/recipes")
+      if (res.ok) {
+        setRecipes(await res.json())
+      }
+    }
+    load()
+  }, [])
+
   // Toggle category expansion
   const toggleCategory = (categoryId: string) => {
     setExpandedCategories((prev) =>
@@ -103,15 +114,15 @@ export default function RecipesPage() {
   }
 
   // Filter recipes based on search query and filters
-  const filteredRecipes = MOCK_RECIPES.filter((recipe) => {
-    // Only show recipes that are available to the user based on level
-    const isAvailable = user ? user.availableRecipes.includes(recipe.id) : true
+  const filteredRecipes = recipes.filter((recipe) => {
+    // only show recipes the user is a high enough level for (guests see them all)
+    const isAvailable = user ? recipe.requiredLevel <= user.level : true
 
     // Search by title or ingredients
     const matchesSearch =
       searchQuery === "" ||
       recipe.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      recipe.ingredients.some((ingredient) => ingredient.toLowerCase().includes(searchQuery.toLowerCase()))
+      recipe.ingredients.some((ingredient: string) => ingredient.toLowerCase().includes(searchQuery.toLowerCase()))
 
     // Filter by spice level
     const matchesSpiceLevel = spiceLevel[0] === 0 ? true : recipe.spiceLevel === spiceLevel[0]
@@ -119,7 +130,7 @@ export default function RecipesPage() {
     // Filter by active filters (tags, dietary, etc.)
     const matchesFilters =
       activeFilters.length === 0 ||
-      activeFilters.some((filter) => recipe.tags.some((tag) => tag.toLowerCase() === filter.toLowerCase())) ||
+      activeFilters.some((filter) => recipe.tags.some((tag: string) => tag.toLowerCase() === filter.toLowerCase())) ||
       activeFilters.includes(recipe.difficulty)
 
     return isAvailable && matchesSearch && matchesSpiceLevel && matchesFilters
@@ -379,16 +390,23 @@ export default function RecipesPage() {
 
             {filteredRecipes.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredRecipes.map((recipe) => (
-                  <RecipeCard
+                {filteredRecipes.map((recipe: any) => (
+                  <Link
                     key={recipe.id}
-                    id={recipe.id}
-                    title={recipe.title}
-                    image={recipe.image}
-                    spiceLevel={recipe.spiceLevel}
-                    cookTime={recipe.cookTime}
-                    tags={recipe.tags}
-                  />
+                    href={`/recipes/${recipe.id}`}
+                    className="border rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-card"
+                  >
+                    <img src={PH} alt={recipe.title} className="w-full aspect-video object-cover" />
+                    <div className="p-4">
+                      <h3 className="font-medium mb-1">{recipe.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-2">{recipe.cookTime}</p>
+                      <div className="flex flex-wrap gap-1">
+                        {recipe.tags.map((tag: string, i: number) => (
+                          <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-muted">{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </Link>
                 ))}
               </div>
             ) : (

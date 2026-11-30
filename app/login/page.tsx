@@ -63,7 +63,7 @@ export default function LoginPage() {
                     <div className="flex justify-center mb-4">
                         <ChefHat className="h-12 w-12 text-rose-500" />
                     </div>
-                    <CardTitle className="text-2xl font-bold text-center">Welcome back to CookMama</CardTitle>
+                    <CardTitle className="text-2xl font-bold text-center">Welcome back to Cooking Quest</CardTitle>
                     <CardDescription className="text-center">Enter your credentials to access your account</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleSubmit}>

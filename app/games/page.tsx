@@ -5,7 +5,7 @@ import { MinigameProgress } from "@/components/game/progress-bar"
 import { SceneCard, ThemePicker } from "@/components/game/theme"
 
 export const metadata: Metadata = {
-  title: "Games | CookMama",
+  title: "Games | Cooking Quest",
   description: "Quick kitchen games that earn XP.",
 }
 

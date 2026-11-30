@@ -61,7 +61,7 @@ export default function Navbar() {
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
             <ChefHat className="h-6 w-6 text-rose-500" />
-            <span className="font-bold text-xl">CookMama</span>
+            <span className="font-bold text-xl">Cooking Quest</span>
           </Link>
           <nav className="hidden md:flex gap-6">
             <Link
