@@ -24,19 +24,28 @@ export async function POST(req: Request) {
         if (!user) {
             return NextResponse.json({ error: "User not found" }, { status: 404 })
         }
-        if (user.lastXpAt && Date.now() - user.lastXpAt.getTime() < COOLDOWN_MS) {
-            return NextResponse.json({ error: "Meal xp cooldown active, try again later" }, { status: 429 })
-        }
-        // cant let saved progress go backwards
-        if (xp < user.xp || level < user.level) {
-            return NextResponse.json({ error: "Progress can't go down" }, { status: 409 })
-        }
-        // save/update progress
-        const updated = await prisma.user.update({
-            where: { id },
+        // the write itself checks the cooldown, so only one of two saves at once lands
+        const claimed = await prisma.user.updateMany({
+            where: {
+                id,
+                xp: { lte: xp },
+                level: { lte: level },
+                OR: [
+                    { lastXpAt: null },
+                    { lastXpAt: { lt: new Date(Date.now() - COOLDOWN_MS) } },
+                ],
+            },
             data: { xp, level, lastXpAt: new Date() },
         })
-        return NextResponse.json({ xp: updated.xp, level: updated.level })
+        if (claimed.count === 0) {
+            // the write didn't land, check which rule failed to send the right error
+            const fresh = await prisma.user.findUnique({ where: { id } })
+            if (fresh && (xp < fresh.xp || level < fresh.level)) {
+                return NextResponse.json({ error: "Progress can't go down" }, { status: 409 })
+            }
+            return NextResponse.json({ error: "Meal xp cooldown active, try again later" }, { status: 429 })
+        }
+        return NextResponse.json({ xp, level })
     }
     catch (error) {
         console.error("Saving progress failed:", error)

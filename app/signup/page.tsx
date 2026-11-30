@@ -42,11 +42,20 @@ export default function SignupPage() {
         description: "Welcome to Cooking Quest! Your cooking adventure begins now.",
       })
     } catch (error) {
-      toast({
-        title: "Sign up failed",
-        description: "There was a problem creating your account. Please try again.",
-        variant: "destructive",
-      })
+      // show "email already in use" instead of the generic message
+      if (error instanceof Error && error.message === "Email already in use") {
+        toast({
+          title: "Email already in use",
+          description: "This email is already registered. Please use a different email or log in.",
+          variant: "destructive",
+        })
+      } else {
+        toast({
+          title: "Sign up failed",
+          description: "There was a problem creating your account. Please try again.",
+          variant: "destructive",
+        })
+      }
     } finally {
       setIsSubmitting(false)
     }

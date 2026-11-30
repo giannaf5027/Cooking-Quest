@@ -27,7 +27,11 @@ export function readProgress(): ProgressMap {
   if (typeof window === "undefined") return {}
   try {
     const raw = JSON.parse(window.localStorage.getItem(KEY) || "null") as unknown
-    if (raw && typeof raw === "object" && "games" in raw) return (raw as Stored).games ?? {}
+    if (raw && typeof raw === "object" && "games" in raw) {
+      // heads up, this reads the current game data, if you change it let me know since it could cause issues
+      if ((raw as Stored).v === 1) return (raw as Stored).games ?? {}
+      return {}
+    }
     return (raw ?? {}) as ProgressMap
   } catch {
     return {}
@@ -39,6 +43,16 @@ export function recordResult(id: GameId, score: number, xp: number): ProgressMap
   const prev = all[id] ?? { plays: 0, best: 0, lastXp: 0 }
   all[id] = { plays: prev.plays + 1, best: Math.max(prev.best, score), lastXp: xp }
   try {
+    // guard the write the same way, overwriting a version we don't know could lose that data
+    let raw: unknown = null
+    try {
+      raw = JSON.parse(window.localStorage.getItem(KEY) || "null")
+    } catch {
+      raw = null
+    }
+    if (raw && typeof raw === "object" && "v" in raw && (raw as Stored).v !== 1) {
+      return all
+    }
     window.localStorage.setItem(KEY, JSON.stringify({ v: 1, games: all } satisfies Stored))
     // tell any progress bars on the page to update
     window.dispatchEvent(new CustomEvent("cookmama:progress"))
