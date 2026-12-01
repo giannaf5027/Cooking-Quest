@@ -295,8 +295,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             })
             const data = await res.json()
             if (!res.ok) throw new Error(data.error || "Signup failed")
-
-            //no setUser or redirect here, the user verifies through the email then logs in
         } finally {
             setIsLoading(false)
         }

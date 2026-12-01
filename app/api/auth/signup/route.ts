@@ -55,8 +55,6 @@ export async function POST(req: Request) {
             `Click to verify your Cooking Quest account: ${appUrl()}/verify-email?token=${token}`,
         )
 
-        //the user stays signed out until the email is verified, the login rejects unverified accounts
-
         return NextResponse.json(
             {
                 id: user.id,
