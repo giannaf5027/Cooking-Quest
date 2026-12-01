@@ -2,12 +2,10 @@
 // Created by Ethan on 12/1/2026.
 //
 
-//send emails through resend, without an api key the email just gets logged so local dev still works
 export async function sendEmail(to: string, subject: string, text: string) {
     const apiKey = process.env.RESEND_API_KEY
 
     if (!apiKey) {
-        //in production the link gets left out of the log so a live token isn't sitting in the logs
         if (process.env.NODE_ENV === "production") {
             console.error(`No RESEND_API_KEY set in production, email to ${to} not sent`)
         } else {
@@ -17,7 +15,6 @@ export async function sendEmail(to: string, subject: string, text: string) {
     }
 
     try {
-        //timeout so a hung request doesn't hold the route open
         const res = await fetch("https://api.resend.com/emails", {
             method: "POST",
             headers: {
@@ -25,7 +22,6 @@ export async function sendEmail(to: string, subject: string, text: string) {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                //resend only allows this sender until a domain gets verified, EMAIL_FROM overrides it once a domain is verified
                 from: process.env.EMAIL_FROM || "Cooking Quest <onboarding@resend.dev>",
                 to,
                 subject,
@@ -38,7 +34,6 @@ export async function sendEmail(to: string, subject: string, text: string) {
             console.error(`Resend failed (${res.status}):`, await res.text())
         }
     } catch (error) {
-        //network failure or timeout, the user is already created so just log it
         console.error("Resend failed:", error)
     }
 }

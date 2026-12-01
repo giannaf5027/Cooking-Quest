@@ -12,7 +12,6 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/comp
 import { ChefHat, Loader2, CheckCircle, AlertCircle } from "lucide-react"
 
 export default function VerifyEmailPage() {
-    // useSearchParams needs a suspense boundary during prerender
     return (
         <Suspense fallback={<div className="container flex items-center justify-center min-h-[calc(100vh-4rem)] py-12" />}>
             <VerifyEmailContent />
@@ -20,7 +19,6 @@ export default function VerifyEmailPage() {
     )
 }
 
-//share one request per token, a strict mode double mount fires the effect twice but the token is only claimed once
 const inFlight = new Map<string, Promise<{ verified: boolean, error: string }>>()
 
 async function verifyToken(token: string) {
@@ -53,7 +51,6 @@ function VerifyEmailContent() {
 
         let cancelled = false
 
-        //reuse the request if a double mount already fired it, clear it on failure so a retry can fire again
         const request = inFlight.get(token) ?? (() => {
             const p = verifyToken(token)
             p.then((result) => {
