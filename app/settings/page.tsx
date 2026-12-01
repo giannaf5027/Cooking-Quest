@@ -2,7 +2,7 @@
 
 const PH = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f3f4f6'/%3E%3Ccircle cx='50' cy='42' r='22' fill='%23d1d5db'/%3E%3Cpath d='M22 88c0-16 12-28 28-28s28 12 28 28' fill='%23d1d5db'/%3E%3C/svg%3E"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -15,13 +15,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useToast } from "@/hooks/use-toast"
 import { getEarnedBadges } from "@/lib/badges"
 import { BadgeIcon } from "@/components/badge-icon"
+import { playSound } from "@/components/cooking-timer"
 
-// Mock music tracks
+// music that plays while a cooking timer runs
 const MUSIC_TRACKS = [
-  { id: "1", title: "Relaxing Kitchen", src: "/music/relaxing-kitchen.mp3" },
-  { id: "2", title: "Cooking Jazz", src: "/music/cooking-jazz.mp3" },
-  { id: "3", title: "Italian Vibes", src: "/music/italian-vibes.mp3" },
-  { id: "4", title: "Asian Fusion", src: "/music/asian-fusion.mp3" },
+  { id: "1", title: "Zen Kitchen", src: "/music/zen-kitchen.mp3" },
+  { id: "off", title: "No music", src: "" },
 ]
 
 export default function SettingsPage() {
@@ -35,6 +34,11 @@ export default function SettingsPage() {
   const [timerSound, setTimerSound] = useState<string>("bell")
   const [isSaving, setIsSaving] = useState(false)
   const { toast } = useToast()
+  const preview = useRef<HTMLAudioElement | null>(null)
+
+  useEffect(() => {
+    return () => preview.current?.pause()
+  }, [])
 
   // Redirect if not logged in
   useEffect(() => {
@@ -61,6 +65,18 @@ export default function SettingsPage() {
         </div>
       </div>
     )
+  }
+
+  const previewTrack = (src: string) => {
+    if (preview.current && !preview.current.paused) {
+      preview.current.pause()
+      return
+    }
+    preview.current = new Audio(src)
+    preview.current.play().catch(() => {
+      preview.current = null
+      toast({ title: "Can't play that yet", description: "The music file hasn't been added to the site." })
+    })
   }
 
   // Save settings
@@ -247,10 +263,17 @@ export default function SettingsPage() {
                         {track.title}
                       </Label>
                     </div>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full p-0">
-                      <Music className="h-4 w-4" />
-                      <span className="sr-only">Preview</span>
-                    </Button>
+                    {track.src && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 rounded-full p-0"
+                        onClick={() => previewTrack(track.src)}
+                      >
+                        <Music className="h-4 w-4" />
+                        <span className="sr-only">Preview</span>
+                      </Button>
+                    )}
                   </div>
                 ))}
               </RadioGroup>
@@ -447,10 +470,7 @@ export default function SettingsPage() {
                     variant="ghost"
                     size="sm"
                     className="h-8 w-8 rounded-full p-0"
-                    onClick={() => {
-                      // In a real app, this would play a sound
-                      alert("Bell sound would play here")
-                    }}
+                    onClick={() => playSound("bell")}
                   >
                     <Volume2 className="h-4 w-4" />
                     <span className="sr-only">Preview</span>
@@ -472,10 +492,7 @@ export default function SettingsPage() {
                     variant="ghost"
                     size="sm"
                     className="h-8 w-8 rounded-full p-0"
-                    onClick={() => {
-                      // In a real app, this would play a sound
-                      alert("Alarm sound would play here")
-                    }}
+                    onClick={() => playSound("alarm")}
                   >
                     <Volume2 className="h-4 w-4" />
                     <span className="sr-only">Preview</span>
@@ -497,10 +514,7 @@ export default function SettingsPage() {
                     variant="ghost"
                     size="sm"
                     className="h-8 w-8 rounded-full p-0"
-                    onClick={() => {
-                      // In a real app, this would play a sound
-                      alert("Chime sound would play here")
-                    }}
+                    onClick={() => playSound("chime")}
                   >
                     <Volume2 className="h-4 w-4" />
                     <span className="sr-only">Preview</span>
@@ -524,10 +538,7 @@ export default function SettingsPage() {
                         variant="ghost"
                         size="sm"
                         className="h-8 w-8 rounded-full p-0"
-                        onClick={() => {
-                          // In a real app, this would play a sound
-                          alert("Whistle sound would play here")
-                        }}
+                        onClick={() => playSound("whistle")}
                       >
                         <Volume2 className="h-4 w-4" />
                         <span className="sr-only">Preview</span>
@@ -549,10 +560,7 @@ export default function SettingsPage() {
                         variant="ghost"
                         size="sm"
                         className="h-8 w-8 rounded-full p-0"
-                        onClick={() => {
-                          // In a real app, this would play a sound
-                          alert("Ding sound would play here")
-                        }}
+                        onClick={() => playSound("ding")}
                       >
                         <Volume2 className="h-4 w-4" />
                         <span className="sr-only">Preview</span>

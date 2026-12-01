@@ -13,6 +13,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { useAuth } from "@/hooks/use-auth"
+import { CalorieTag } from "@/components/nutrition"
 
 // Filter categories
 const FILTER_CATEGORIES = [
@@ -400,6 +401,7 @@ export default function RecipesPage() {
                     <div className="p-4">
                       <h3 className="font-medium mb-1">{recipe.title}</h3>
                       <p className="text-sm text-muted-foreground mb-2">{recipe.cookTime}</p>
+                      <CalorieTag ingredients={recipe.ingredients} servings={recipe.servings} />
                       <div className="flex flex-wrap gap-1">
                         {recipe.tags.map((tag: string, i: number) => (
                           <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-muted">{tag}</span>

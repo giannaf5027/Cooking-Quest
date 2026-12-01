@@ -20,12 +20,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { RecipeRequestBar } from "@/components/recipe-request-bar"
 import { BADGES, getEarnedBadges } from "@/lib/badges"
 import { BadgeIcon } from "@/components/badge-icon"
+import { getCooks } from "@/lib/cook-log"
+import { formatDistanceToNow } from "date-fns"
 
 // Mock recipe data
 const MOCK_RECIPES: any[] = [] // favorites populate once recipe data lands
 
 export default function DashboardPage() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading, toggleFavorite, isFavorite } = useAuth()
   const router = useRouter()
 
   // Add this to the component, after the state variables:
@@ -58,22 +60,9 @@ export default function DashboardPage() {
   // Get favorite recipes
   const favoriteRecipes = MOCK_RECIPES.filter((recipe) => user.favorites.includes(recipe.id))
 
-  // Mock data for dashboard
-  const recentRecipes = [
-    {
-      id: "1",
-      name: "Spaghetti with Meatballs",
-      image: PH,
-      lastCooked: "2 days ago",
-    },
-    { id: "2", name: "Vegetable Stir Fry", image: PH, lastCooked: "1 week ago" },
-    {
-      id: "3",
-      name: "Chocolate Chip Cookies",
-      image: PH,
-      lastCooked: "3 weeks ago",
-    },
-  ]
+  // recipes cooked for real, one card per recipe, newest first
+  const cooks = getCooks(user.id)
+  const recentRecipes = cooks.filter((cook, i) => cooks.findIndex((c) => c.id === cook.id) === i)
 
   // badges earned so far, based on total xp (KAN-6)
   const badges = getEarnedBadges(user.xp)
@@ -203,7 +192,7 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {user.level > 1 ? (
+          {recentRecipes.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {recentRecipes.map((recipe) => (
                 <div key={recipe.id} className="flex items-center p-4 border rounded-lg bg-card">
@@ -214,13 +203,18 @@ export default function DashboardPage() {
                   />
                   <div>
                     <h3 className="font-medium">{recipe.name}</h3>
-                    <p className="text-sm text-muted-foreground">Last cooked: {recipe.lastCooked}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Last cooked {formatDistanceToNow(new Date(recipe.date), { addSuffix: true })}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Made it {cooks.filter((c) => c.id === recipe.id).length}x for real
+                    </p>
                     <div className="flex gap-2 mt-2">
-                      <Button size="sm" variant="outline">
-                        Cook Again
+                      <Button size="sm" variant="outline" asChild>
+                        <Link href={`/recipes/${recipe.id}`}>Cook Again</Link>
                       </Button>
-                      <Button size="sm" variant="ghost" className="text-rose-500">
-                        <Heart className="h-4 w-4" />
+                      <Button size="sm" variant="ghost" className="text-rose-500" onClick={() => toggleFavorite(recipe.id)}>
+                        <Heart className={`h-4 w-4 ${isFavorite(recipe.id) ? "fill-current" : ""}`} />
                       </Button>
                     </div>
                   </div>

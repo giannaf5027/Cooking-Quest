@@ -11,6 +11,7 @@ import { format, startOfWeek, addDays, isSameDay } from "date-fns"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { RecipeSearchList } from "@/components/meal-planner/recipe-search"
+import { DayMacros } from "@/components/nutrition"
 
 export type MealPlan = {
   date: Date
@@ -187,6 +188,8 @@ export function MealPlannerCalendar() {
                 </ScrollArea>
               </CardContent>
             </Card>
+
+            <DayMacros meals={getMealsForDate(day.date)} />
           </div>
         ))}
       </div>

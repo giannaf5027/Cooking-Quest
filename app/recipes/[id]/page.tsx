@@ -11,6 +11,10 @@ import { Flame, Clock, ChefHat, ArrowLeft, Heart, CheckCircle2 } from "lucide-re
 import { useAuth } from "@/lib/auth-context"
 import { RecipeStepGame } from "@/components/recipe-step-game"
 import { RecipeRatings } from "@/components/recipe-ratings"
+import { RecipeNutrition } from "@/components/nutrition"
+import { RecipeVideo, StepVideo } from "@/components/recipe-video"
+import { CookingTimer, TimerDock, useCookingTimers } from "@/components/cooking-timer"
+import { addCook } from "@/lib/cook-log"
 
 export default function RecipeDetailPage() {
   const params = useParams()
@@ -19,6 +23,8 @@ export default function RecipeDetailPage() {
   const [loading, setLoading] = useState(true)
   const [completedSteps, setCompletedSteps] = useState<number[]>([])
   const [currentStep, setCurrentStep] = useState(0)
+  const [cooked, setCooked] = useState(false)
+  const timers = useCookingTimers()
 
   // grab the recipe from the api instead of the old mock list
   useEffect(() => {
@@ -58,6 +64,13 @@ export default function RecipeDetailPage() {
     if (done.length === steps.length) {
       addXp(recipe.xpReward)
     }
+  }
+
+  // saves it to the recently cooked list on the dashboard
+  const logCook = () => {
+    if (!user) return
+    addCook({ userId: user.id, id: recipe.id, name: recipe.title, date: new Date().toISOString() })
+    setCooked(true)
   }
 
   return (
@@ -146,8 +159,11 @@ export default function RecipeDetailPage() {
         </ul>
       </div>
 
+      <RecipeNutrition ingredients={recipe.ingredients} servings={recipe.servings} />
+      <RecipeVideo title={recipe.title} />
+
       {/* cooking steps */}
-      <div>
+      <div id="cooking-steps" className="scroll-mt-20">
         <h2 className="mb-1 text-xl font-semibold">Cooking Steps</h2>
         <p className="mb-4 text-sm text-muted-foreground">
           {completedSteps.length} of {steps.length} steps done
@@ -195,15 +211,12 @@ export default function RecipeDetailPage() {
               />
             )}
 
-            {/* timer note */}
+            {/* timer */}
             {currentStepData.timer && (
-              <div className="p-4 bg-rose-50 dark:bg-rose-900/20 rounded-lg flex items-center gap-2">
-                <Clock className="w-5 h-5 text-rose-500" />
-                <span className="text-sm text-muted-foreground">
-                  This step takes about {Math.floor(currentStepData.timer / 60)} minutes.
-                </span>
-              </div>
+              <CookingTimer timers={timers} step={currentStep} seconds={currentStepData.timer} />
             )}
+
+            <StepVideo step={currentStepData} />
 
             {/* buttons */}
             <div className="flex justify-between">
@@ -236,6 +249,16 @@ export default function RecipeDetailPage() {
                 <p className="font-medium text-green-700 dark:text-green-300">
                   Recipe complete! {user ? `+${recipe.xpReward} XP` : "Sign in to earn XP"}
                 </p>
+                {user && !cooked && (
+                  <Button className="mt-3 bg-green-600 hover:bg-green-700" onClick={logCook}>
+                    I cooked it for real!
+                  </Button>
+                )}
+                {cooked && (
+                  <p className="mt-2 text-sm text-green-700 dark:text-green-300">
+                    Saved to your <Link href="/dashboard" className="underline">dashboard</Link>!
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -243,6 +266,16 @@ export default function RecipeDetailPage() {
       </div>
 
       <RecipeRatings recipeId={recipe.id} />
+
+      <TimerDock
+        timers={timers}
+        steps={steps}
+        hide={currentStep}
+        onShow={(step) => {
+          setCurrentStep(step)
+          document.getElementById("cooking-steps")?.scrollIntoView({ behavior: "smooth" })
+        }}
+      />
     </div>
   )
 }
