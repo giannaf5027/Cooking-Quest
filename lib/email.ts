@@ -1,7 +1,3 @@
-//
-// Created by Ethan on 12/1/2026.
-//
-
 export async function sendEmail(to: string, subject: string, text: string) {
     const apiKey = process.env.RESEND_API_KEY
 

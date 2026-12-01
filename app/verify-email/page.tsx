@@ -1,7 +1,3 @@
-//
-// Created by Ethan on 12/1/2026.
-//
-
 "use client"
 
 import { Suspense, useEffect, useState } from "react"
