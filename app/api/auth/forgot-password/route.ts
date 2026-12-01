@@ -35,7 +35,6 @@ export async function POST(req: Request) {
             data: { resetToken: token, resetTokenExpiry: expiry },
         })
 
-        // send the reset email, falls back to logging the link if resend isn't set up
         await sendEmail(
             email,
             "Reset your password",

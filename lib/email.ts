@@ -35,7 +35,6 @@ export async function sendEmail(to: string, subject: string, text: string) {
         })
 
         if (!res.ok) {
-            //the user is already created, a failed email shouldn't fail the request
             console.error(`Resend failed (${res.status}):`, await res.text())
         }
     } catch (error) {
@@ -44,11 +43,9 @@ export async function sendEmail(to: string, subject: string, text: string) {
     }
 }
 
-//base url for the links in emails, defaults to local dev
 export function appUrl() {
     const url = process.env.APP_URL
     if (!url && process.env.NODE_ENV === "production") {
-        //a missing APP_URL in production means the links point to localhost
         console.error("No APP_URL set in production, email links point to localhost")
     }
     return url || "http://localhost:3000"

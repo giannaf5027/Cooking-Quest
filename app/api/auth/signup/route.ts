@@ -49,14 +49,13 @@ export async function POST(req: Request) {
             },
         })
 
-        // send the verification email, falls back to logging the link if resend isn't set up
         await sendEmail(
             email,
             "Verify your email",
             `Click to verify your Cooking Quest account: ${appUrl()}/verify-email?token=${token}`,
         )
 
-        // the user stays signed out until the email is verified, the login rejects unverified accounts
+        //the user stays signed out until the email is verified, the login rejects unverified accounts
 
         return NextResponse.json(
             {

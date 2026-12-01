@@ -23,7 +23,6 @@ export default function VerifyEmailPage() {
 //share one request per token, a strict mode double mount fires the effect twice but the token is only claimed once
 const inFlight = new Map<string, Promise<{ verified: boolean, error: string }>>()
 
-//post the token to the api, resolves with whether the account got verified
 async function verifyToken(token: string) {
     try {
         const res = await fetch("/api/auth/verify-email", {
@@ -46,14 +45,12 @@ function VerifyEmailContent() {
     const [error, setError] = useState("")
 
     useEffect(() => {
-        // no token means the link is broken, no need to hit the api
         if (!token) {
             setError("This verification link is invalid or has expired.")
             setStatus("failed")
             return
         }
 
-        // verify once on load
         let cancelled = false
 
         //reuse the request if a double mount already fired it, clear it on failure so a retry can fire again

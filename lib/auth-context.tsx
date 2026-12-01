@@ -285,7 +285,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     // sign up - creates the account through the backend api
-    // the account is unverified until the email link is clicked so the user stays signed out
     const signUp = async (name: string, email: string, password: string) => {
         setIsLoading(true)
         try {
@@ -297,7 +296,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const data = await res.json()
             if (!res.ok) throw new Error(data.error || "Signup failed")
 
-            // no setUser or redirect here, the user verifies through the email then logs in
+            //no setUser or redirect here, the user verifies through the email then logs in
         } finally {
             setIsLoading(false)
         }
