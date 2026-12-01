@@ -20,6 +20,25 @@ export default function VerifyEmailPage() {
     )
 }
 
+//share one request per token, a strict mode double mount fires the effect twice but the token is only claimed once
+const inFlight = new Map<string, Promise<{ verified: boolean, error: string }>>()
+
+//post the token to the api, resolves with whether the account got verified
+async function verifyToken(token: string) {
+    try {
+        const res = await fetch("/api/auth/verify-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+        })
+        const data = await res.json()
+        if (!res.ok) return { verified: false, error: data.error || "Verification failed" }
+        return { verified: true, error: "" }
+    } catch {
+        return { verified: false, error: "Verification failed" }
+    }
+}
+
 function VerifyEmailContent() {
     const searchParams = useSearchParams()
     const token = searchParams.get("token")
@@ -36,22 +55,26 @@ function VerifyEmailContent() {
 
         // verify once on load
         let cancelled = false
-        fetch("/api/auth/verify-email", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token }),
+
+        //reuse the request if a double mount already fired it, clear it on failure so a retry can fire again
+        const request = inFlight.get(token) ?? (() => {
+            const p = verifyToken(token)
+            p.then((result) => {
+                if (!result.verified) inFlight.delete(token)
+            }).catch(() => inFlight.delete(token))
+            inFlight.set(token, p)
+            return p
+        })()
+
+        request.then((result) => {
+            if (cancelled) return
+            if (result.verified) {
+                setStatus("verified")
+            } else {
+                setError(result.error || "This verification link is invalid or has expired.")
+                setStatus("failed")
+            }
         })
-            .then(async (res) => {
-                const data = await res.json()
-                if (!res.ok) throw new Error(data.error || "Verification failed")
-                if (!cancelled) setStatus("verified")
-            })
-            .catch((err) => {
-                if (!cancelled) {
-                    setError(err instanceof Error ? err.message : "Verification failed")
-                    setStatus("failed")
-                }
-            })
 
         return () => {
             cancelled = true
@@ -97,7 +120,7 @@ function VerifyEmailContent() {
                             </Button>
                         ) : (
                             <Button asChild variant="default" className="w-full">
-                                <Link href="/signup">Try signing up again</Link>
+                                <Link href="/login">Go to login</Link>
                             </Button>
                         )}
                         <Button asChild variant="ghost" className="w-full">

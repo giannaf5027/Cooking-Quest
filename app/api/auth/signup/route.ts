@@ -6,7 +6,6 @@ import { NextResponse } from "next/server"
 import { PrismaClient, Prisma } from "@prisma/client"
 import bcrypt from "bcryptjs"
 import crypto from "crypto"
-import { makeCard } from "@/lib/session"
 import { sendEmail, appUrl } from "@/lib/email"
 
 const prisma = new PrismaClient()
@@ -57,8 +56,7 @@ export async function POST(req: Request) {
             `Click to verify your Cooking Quest account: ${appUrl()}/verify-email?token=${token}`,
         )
 
-        // once email is wired this should only happen after verification, the login shouldn't accept unverified emails
-        await makeCard(user.id)
+        // the user stays signed out until the email is verified, the login rejects unverified accounts
 
         return NextResponse.json(
             {
