@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server"
 import { PrismaClient } from "@prisma/client"
 import crypto from "crypto"
+import { sendEmail, appUrl } from "@/lib/email"
 
 const prisma = new PrismaClient()
 
@@ -34,8 +35,11 @@ export async function POST(req: Request) {
             data: { resetToken: token, resetTokenExpiry: expiry },
         })
 
-        // no email set up yet so the link just gets logged
-        console.log(`Reset link: /reset-password?token=${token}&email=${email}`)
+        await sendEmail(
+            email,
+            "Reset your password",
+            `Click to reset your Cooking Quest password: ${appUrl()}/reset-password?token=${token}&email=${encodeURIComponent(email)}`,
+        )
 
         return NextResponse.json({ message: "Reset link sent" })
     }

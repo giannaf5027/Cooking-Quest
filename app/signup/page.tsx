@@ -18,6 +18,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [emailSent, setEmailSent] = useState(false)
   const { signUp } = useAuth()
   const { toast } = useToast()
 
@@ -37,10 +38,8 @@ export default function SignupPage() {
 
     try {
       await signUp(name, email, password)
-      toast({
-        title: "Account created!",
-        description: "Welcome to Cooking Quest! Your cooking adventure begins now.",
-      })
+      // the user stays signed out until the email is verified
+      setEmailSent(true)
     } catch (error) {
       // show "email already in use" instead of the generic message
       if (error instanceof Error && error.message === "Email already in use") {
@@ -64,6 +63,25 @@ export default function SignupPage() {
   return (
     <div className="container flex items-center justify-center min-h-[calc(100vh-4rem)] py-12">
       <Card className="w-full max-w-md">
+        {emailSent ? (
+          <>
+            <CardHeader className="space-y-1">
+              <div className="flex justify-center mb-4">
+                <ChefHat className="h-12 w-12 text-rose-500" />
+              </div>
+              <CardTitle className="text-2xl font-bold text-center">Check your email</CardTitle>
+              <CardDescription className="text-center">
+                We sent a verification link to {email}. Click it to activate your account, then log in.
+              </CardDescription>
+            </CardHeader>
+            <CardFooter className="flex flex-col space-y-4">
+              <Button asChild className="w-full">
+                <Link href="/login">Go to login</Link>
+              </Button>
+            </CardFooter>
+          </>
+        ) : (
+          <>
         <CardHeader className="space-y-1">
           <div className="flex justify-center mb-4">
             <ChefHat className="h-12 w-12 text-rose-500" />
@@ -136,6 +154,8 @@ export default function SignupPage() {
             </div>
           </CardFooter>
         </form>
+          </>
+        )}
       </Card>
     </div>
   )

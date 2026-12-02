@@ -6,7 +6,7 @@ import { NextResponse } from "next/server"
 import { PrismaClient, Prisma } from "@prisma/client"
 import bcrypt from "bcryptjs"
 import crypto from "crypto"
-import { makeCard } from "@/lib/session"
+import { sendEmail, appUrl } from "@/lib/email"
 
 const prisma = new PrismaClient()
 
@@ -49,11 +49,11 @@ export async function POST(req: Request) {
             },
         })
 
-        // haven't set up email yet so the link just gets logged, adding email within the next few days
-        console.log(`Verify link: /verify-email?token=${token}`)
-
-        // once email is wired this should only happen after verification, the login shouldn't accept unverified emails
-        await makeCard(user.id)
+        await sendEmail(
+            email,
+            "Verify your email",
+            `Click to verify your Cooking Quest account: ${appUrl()}/verify-email?token=${token}`,
+        )
 
         return NextResponse.json(
             {

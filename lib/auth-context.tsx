@@ -295,32 +295,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             })
             const data = await res.json()
             if (!res.ok) throw new Error(data.error || "Signup failed")
-
-            const newUser: User = {
-                id: data.id,
-                name: data.name,
-                email: data.email,
-                image: null,
-                level: data.level,
-                xp: data.xp,
-                isAdmin: data.isAdmin,
-                favorites: [],
-                badges: [],
-                friends: [],
-                mealPlans: [],
-                availableRecipes: recipesForLevel(data.level),
-                mascot: data.mascot,
-                activities: [],
-                settings: {
-                    theme: "default",
-                    cookingMusic: "1",
-                    displayedBadges: [],
-                    timerSound: "bell",
-                },
-            }
-            setUser(newUser)
-            localStorage.setItem("cookmama_user", JSON.stringify(newUser))
-            router.push("/dashboard")
         } finally {
             setIsLoading(false)
         }
